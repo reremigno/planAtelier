@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PLAN — L'ATELIER DE CRANK · 7-Gamma</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Bebas+Neue&family=Exo+2:ital,wght@0,300;0,400;0,600;1,300&display=swap');
+
+:root {
+  --ink:   #0b0e11;
+  --paper: #0f1519;
+  --fold:  #161e26;
+  --fold2: #1c2830;
+  --amber: #d4a020;
+  --amber2:#f0c040;
+  --rust:  #c0392b;
+  --rust2: #e74c3c;
+  --oil:   #2ecc71;
+  --tx:    #9fb8c8;
+  --tx2:   #4a6070;
+  --tx3:   #2a3a48;
+  --white: #ddeeff;
+  --red:   #ff4433;
+  --warn:  #ff9900;
+  --blue:  #2980b9;
+  --wall:  #4a8aaa;
+}
+
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+html, body { height:100%; overflow:hidden; }
+
+body {
+  background: var(--ink);
+  color: var(--tx);
+  font-family: 'Exo 2', sans-serif;
+  display: flex;
+  flex-direction: column;
+}
+
+/* grain overlay */
+body::before {
+  content:'';
+  position:fixed; inset:0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events:none; z-index:8000; opacity:.6;
+}
+/* scan lines */
+body::after {
+  content:'';
+  position:fixed; inset:0;
+  background: repeating-linear-gradient(0deg,transparent,transparent 4px,rgba(0,0,0,.08) 4px,rgba(0,0,0,.08) 5px);
+  pointer-events:none; z-index:8001;
+}
+
+/* ── TOP BAR ── */
+#bar {
+  height:48px; flex-shrink:0;
+  background:var(--ink);
+  border-bottom:2px solid var(--amber);
+  display:flex; align-items:stretch;
+  position:relative; z-index:200; overflow:hidden;
+}
+#bar::after {
+  content:''; position:absolute;
+  bottom:-1px; left:0; right:0; height:1px;
+  background:linear-gradient(90deg, transparent 0%, var(--amber2) 30%, var(--amber2) 70%, transparent 100%);
+  animation:glide 6s linear infinite; opacity:.5;
+}
+@keyframes glide { 0%{transform:translateX(-100%)} 100%{transform:translateX(100%)} }
+
+.bar-block {
+  display:flex; flex-direction:column; justify-content:center;
+  padding:0 20px;
+  border-right:1px solid rgba(212,160,32,.15);
+}
+.bar-label { font-family:'Share Tech Mono',monospace; font-size:.52rem; color:var(--tx2); letter-spacing:.25em; text-transform:uppercase; }
+.bar-value { font-family:'Bebas Neue',sans-serif; font-size:.95rem; letter-spacing:.12em; color:var(--amber2); line-height:1; }
+
+.bar-title {
+  flex:1; display:flex; align-items:center;
+  padding:0 24px; gap:16px;
+}
+.bar-title h1 { font-family:'Bebas Neue',sans-serif; font-size:1.25rem; letter-spacing:.18em; color:var(--white); }
+.bar-title .eyebrow { font-family:'Share Tech Mono',monospace; font-size:.56rem; color:var(--tx2); letter-spacing:.2em; }
+
+.bar-right { margin-left:auto; display:flex; align-items:stretch; }
+.status-pill {
+  display:flex; align-items:center; gap:7px; padding:0 18px;
+  border-left:1px solid rgba(212,160,32,.15);
+  font-family:'Share Tech Mono',monospace; font-size:.6rem; letter-spacing:.1em; text-transform:uppercase;
+}
+.s-dot { width:7px; height:7px; border-radius:50%; flex-shrink:0; }
+.s-dot.amber { background:var(--amber); }
+.s-dot.blue  { background:var(--blue); }
+.s-dot.green { background:var(--oil); }
+
+/* ── LAYOUT ── */
+#body {
+  flex:1;
+  display:grid;
+  grid-template-columns:1fr 300px;
+  overflow:hidden;
+}
+
+/* ── MAP ── */
+#map-zone { position:relative; background:var(--paper); overflow:hidden; }
+
+/* SVG full-size */
+#plan-svg { width:100%; height:100%; display:block; }
+
+/* compass */
+#compass {
+  position:absolute; top:14px; right:14px; z-index:20;
+  width:54px; height:54px;
+  background:rgba(11,14,17,.88); border:1px solid rgba(212,160,32,.22);
+  border-radius:50%; display:flex; align-items:center; justify-content:center;
+}
+
+/* scale bar */
+#scale-bar {
+  position:absolute; bottom:54px; right:14px; z-index:20;
+  background:rgba(11,14,17,.88); border:1px solid rgba(212,160,32,.18);
+  padding:7px 12px;
+  font-family:'Share Tech Mono',monospace; font-size:.52rem; color:var(--tx2); letter-spacing:.12em;
+}
+.scale-line {
+  display:flex; align-items:center; gap:0; margin-bottom:4px;
+}
+.scale-seg {
+  width:24px; height:5px; border-top:1px solid var(--amber); border-bottom:1px solid var(--amber);
+}
+.scale-seg:nth-child(odd)  { background:rgba(212,160,32,.6); border-left:1px solid var(--amber); }
+.scale-seg:nth-child(even) { background:transparent; }
+.scale-seg:last-child { border-right:1px solid var(--amber); }
+.scale-lbl { display:flex; justify-content:space-between; font-size:.5rem; color:var(--tx2); }
+
+/* legend */
+#leg {
+  position:absolute; bottom:14px; left:14px; z-index:20;
+  background:rgba(11,14,17,.88); border:1px solid rgba(212,160,32,.18);
+  padding:10px 14px;
+}
+#leg h4 { font-family:'Share Tech Mono',monospace; font-size:.54rem; color:var(--amber); letter-spacing:.2em; margin-bottom:7px; text-transform:uppercase; }
+.li { display:flex; align-items:center; gap:7px; font-family:'Share Tech Mono',monospace; font-size:.56rem; color:var(--tx2); margin-bottom:4px; }
+.ld { width:12px; height:6px; flex-shrink:0; }
+.lc { width:9px; height:9px; border-radius:50%; flex-shrink:0; }
+.lw { width:12px; height:5px; background:var(--wall); flex-shrink:0; }
+
+/* zoom controls */
+#zoom-ctrl {
+  position:absolute; top:14px; left:14px; z-index:20;
+  display:flex; flex-direction:column; gap:3px;
+}
+.z-btn {
+  width:28px; height:28px;
+  background:rgba(11,14,17,.88); border:1px solid rgba(212,160,32,.22);
+  color:var(--amber); font-size:1rem; cursor:pointer;
+  display:flex; align-items:center; justify-content:center;
+  transition:background .15s;
+  font-family:'Bebas Neue',sans-serif;
+}
+.z-btn:hover { background:rgba(212,160,32,.15); }
+
+/* ── RIGHT PANEL ── */
+#right {
+  background:var(--fold);
+  border-left:1px solid rgba(212,160,32,.12);
+  display:flex; flex-direction:column; overflow:hidden;
+}
+
+#tabs { display:flex; border-bottom:1px solid rgba(212,160,32,.15); flex-shrink:0; }
+.tab {
+  flex:1; padding:10px 4px;
+  font-family:'Share Tech Mono',monospace; font-size:.56rem;
+  letter-spacing:.12em; text-transform:uppercase;
+  color:var(--tx2); background:none; border:none;
+  border-bottom:2px solid transparent;
+  cursor:pointer; transition:color .15s,border-color .15s;
+}
+.tab:hover { color:var(--amber); }
+.tab.on { color:var(--amber2); border-bottom-color:var(--amber); background:rgba(212,160,32,.04); }
+
+#scroll {
+  flex:1; overflow-y:auto;
+  scrollbar-width:thin; scrollbar-color:var(--amber) var(--fold);
+}
+#scroll::-webkit-scrollbar { width:3px; }
+#scroll::-webkit-scrollbar-thumb { background:var(--amber); }
+
+.tc { display:none; padding:16px; }
+.tc.on { display:block; }
+
+.section-title {
+  font-family:'Share Tech Mono',monospace; font-size:.55rem;
+  color:var(--amber); letter-spacing:.22em; text-transform:uppercase;
+  margin-bottom:7px; padding-bottom:4px;
+  border-bottom:1px solid rgba(212,160,32,.12);
+}
+.body-text { font-size:.8rem; line-height:1.7; color:var(--tx); margin-bottom:12px; }
+.body-text ul { list-style:none; }
+.body-text ul li { padding:2px 0 2px 14px; position:relative; }
+.body-text ul li::before { content:'›'; position:absolute; left:0; color:var(--amber); }
+
+/* room cards */
+.room-card {
+  background:var(--fold2); border:1px solid rgba(212,160,32,.1);
+  border-left:3px solid var(--amber);
+  padding:9px 11px; margin-bottom:8px;
+}
+.room-card.danger { border-left-color:var(--rust2); }
+.room-card.info   { border-left-color:var(--blue); }
+.room-card.warn   { border-left-color:var(--warn); }
+.room-name {
+  font-family:'Bebas Neue',sans-serif; font-size:.95rem; letter-spacing:.1em;
+  color:var(--amber2); margin-bottom:3px;
+  display:flex; justify-content:space-between; align-items:baseline;
+}
+.room-card.danger .room-name { color:#ff8877; }
+.room-card.info .room-name   { color:#7ec8e3; }
+.room-card.warn .room-name   { color:#ffcc66; }
+.room-dim {
+  font-family:'Share Tech Mono',monospace; font-size:.56rem; color:var(--tx2);
+}
+.room-body { font-size:.76rem; line-height:1.6; color:var(--tx2); margin-top:3px; }
+
+/* dim badge */
+.dim-badge {
+  font-family:'Share Tech Mono',monospace; font-size:.52rem;
+  background:rgba(212,160,32,.12); color:var(--amber);
+  padding:1px 6px; border:1px solid rgba(212,160,32,.2);
+}
+
+/* stat row */
+.stat-row {
+  display:flex; justify-content:space-between; align-items:center;
+  padding:5px 0; border-bottom:1px solid rgba(212,160,32,.06);
+  font-family:'Share Tech Mono',monospace; font-size:.62rem;
+}
+.stat-row:last-child { border-bottom:none; }
+.stat-key { color:var(--tx2); letter-spacing:.08em; }
+.stat-val { color:var(--amber2); font-weight:bold; }
+.stat-val.danger { color:var(--rust2); }
+.stat-val.warn   { color:var(--warn); }
+.stat-val.ok     { color:var(--oil); }
+
+/* note block */
+.note {
+  background:rgba(41,128,185,.08); border-left:3px solid var(--blue);
+  padding:8px 11px; font-size:.75rem; line-height:1.65; color:var(--tx);
+  margin-bottom:10px; font-style:italic;
+}
+.warn-note {
+  background:rgba(255,153,0,.07); border-left:3px solid var(--warn);
+  padding:8px 11px; font-size:.75rem; line-height:1.65; color:var(--tx);
+  margin-bottom:10px;
+}
+
+/* footer */
+#footer {
+  padding:6px 16px; border-top:1px solid rgba(212,160,32,.1);
+  display:flex; justify-content:space-between; align-items:center; flex-shrink:0;
+}
+.footer-txt { font-family:'Share Tech Mono',monospace; font-size:.54rem; color:var(--tx3); letter-spacing:.1em; text-transform:uppercase; }
+</style>
+</head>
+<body>
+
+<div id="bar">
+  <div class="bar-block"><div class="bar-label">Document</div><div class="bar-value">SRA-PE-001</div></div>
+  <div class="bar-block"><div class="bar-label">Type</div><div class="bar-value">PLAN ARCH.</div></div>
+  <div class="bar-block"><div class="bar-label">Échelle</div><div class="bar-value">1:200</div></div>
+  <div class="bar-title">
+    <div>
+      <div class="eyebrow">Deep Barrens · Secteur 7-Gamma · Hangar fortifié</div>
+      <h1>L'ATELIER DE CRANK — PLAN ARCHITECTURAL</h1>
+    </div>
+  </div>
+  <div class="bar-right">
+    <div class="status-pill"><div class="s-dot amber"></div> Surface : ~540 m²</div>
+    <div class="status-pill"><div class="s-dot blue"></div> 2 accès identifiés</div>
+    <div class="status-pill"><div class="s-dot green"></div> Relevé terrain validé</div>
+  </div>
+</div>
+
+<div id="body">
+  <div id="map-zone">
+
+    <svg id="plan-svg" viewBox="0 0 900 600" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <!-- Grid pattern -->
+        <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
+          <path d="M 20 0 L 0 0 0 20" fill="none" stroke="rgba(20,50,80,0.45)" stroke-width="0.5"/>
+        </pattern>
+        <!-- Sub-grid -->
+        <pattern id="subgrid" width="100" height="100" patternUnits="userSpaceOnUse">
+          <rect width="100" height="100" fill="url(#grid)"/>
+          <path d="M 100 0 L 0 0 0 100" fill="none" stroke="rgba(30,70,110,0.6)" stroke-width="1"/>
+        </pattern>
+        <!-- Hatch fills -->
+        <pattern id="hatch-heavy" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <line x1="0" y1="0" x2="0" y2="8" stroke="rgba(74,138,170,0.25)" stroke-width="3"/>
+        </pattern>
+        <pattern id="hatch-light" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <line x1="0" y1="0" x2="0" y2="8" stroke="rgba(74,138,170,0.12)" stroke-width="1.5"/>
+        </pattern>
+        <pattern id="hatch-danger" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <line x1="0" y1="0" x2="0" y2="8" stroke="rgba(231,76,60,0.18)" stroke-width="2"/>
+        </pattern>
+        <!-- Glow filter -->
+        <filter id="glow-amber" x="-20%" y="-20%" width="140%" height="140%">
+          <feGaussianBlur stdDeviation="2" result="blur"/>
+          <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+        <filter id="glow-red" x="-20%" y="-20%" width="140%" height="140%">
+          <feGaussianBlur stdDeviation="3" result="blur"/>
+          <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+        <!-- Shadow -->
+        <filter id="shadow">
+          <feDropShadow dx="2" dy="2" stdDeviation="3" flood-color="rgba(0,0,0,0.6)"/>
+        </filter>
+      </defs>
+
+      <!-- ═══════════════════════════════ FOND ═══════════════════════════════ -->
+      <rect width="900" height="600" fill="#080d12"/>
+      <rect width="900" height="600" fill="url(#subgrid)"/>
+
+      <!-- Bordure extérieure -->
+      <rect x="12" y="12" width="876" height="576" fill="none" stroke="rgba(74,138,170,0.2)" stroke-width="1"/>
+
+      <!-- ═══════════════════════════════ EXTÉRIEUR — COUR OUEST ═══════════════════════════════ -->
+      <rect x="30" y="100" width="120" height="400" fill="rgba(8,20,32,0.6)" stroke="rgba(40,80,110,0.3)" stroke-width="1" stroke-dasharray="6,4"/>
+      <text x="90" y="180" text-anchor="middle" font-family="'Share Tech Mono',monospace" font-size="9" fill="rgba(74,138,170,0.5)" letter-spacing="2" transform="rotate(-90,90,180)">COUR EXTÉRIEURE</text>
+
+      <!-- Conteneurs rouillés (décor extérieur) -->
+      <rect x="35" y="110" width="45" height="22" fill="rgba(120,60,40,0.3)" stroke="rgba(180,80,40,0.5)" stroke-width="1.5" rx="1"/>
+      <rect x="88" y="112" width="35" height="18" fill="rgba(120,60,40,0.25)" stroke="rgba(180,80,40,0.4)" stroke-width="1" rx="1"/>
+      <rect x="40" y="140" width="30" height="16" fill="rgba(120,60,40,0.2)" stroke="rgba(180,80,40,0.35)" stroke-width="1" rx="1"/>
+      <text x="62" y="105" text-anchor="middle" font-family="'Share Tech Mono',monospace" font-size="7" fill="rgba(180,100,60,0.7)" letter-spacing="1">CONTENEURS</text>
+
+      <!-- ═══════════════════════════════ STRUCTURE PRINCIPALE ═══════════════════════════════ -->
+
+      <!-- Sol hangar principal -->
+      <rect x="150" y="80" width="500" height="440" fill="#0c1822"/>
+      
+      <!-- Texture béton -->
+      <rect x="150" y="80" width="500" height="440" fill="url(#hatch-light)" opacity="0.6"/>
+
+      <!-- ──── MURS EXTÉRIEURS (épais) ──── -->
+      <!-- Mur nord -->
+      <rect x="148" y="78" width="504" height="14" fill="#1a3a50" stroke="#4a8aaa" stroke-width="1.5"/>
+      <!-- Mur sud -->
+      <rect x="148" y="508" width="504" height="14" fill="#1a3a50" stroke="#4a8aaa" stroke-width="1.5"/>
+      <!-- Mur ouest -->
+      <rect x="148" y="78" width="14" height="444" fill="#1a3a50" stroke="#4a8aaa" stroke-width="1.5"/>
+      <!-- Mur est (avec cloison intérieure) -->
+      <rect x="638" y="78" width="14" height="444" fill="#1a3a50" stroke="#4a8aaa" stroke-width="1.5"/>
+
+      <!-- ──── ZONE HANGAR PRINCIPAL (sol) ──── -->
+      <rect x="162" y="92" width="350" height="416" fill="#0e1f2e"/>
+      <!-- Labels cardinaux discrets -->
+      <text x="337" y="108" text-anchor="middle" font-family="'Share Tech Mono',monospace" font-size="8" fill="rgba(74,138,170,0.4)" letter-spacing="3">NORD</text>
+      <text x="337" y="502" text-anchor="middle" font-family="'Share Tech Mono',monospace" font-size="8" fill="rgba(74,138,170,0.4)" letter-spacing="3">SUD</text>
+
+      <!-- ──── ANNEXE EST — BUREAUX / STOCKAGE ──── -->
+      <!-- Cloison intérieure verticale -->
+      <rect x="512" y="92" width="10" height="416" fill="#152535" stroke="rgba(74,138,170,0.5)" stroke-width="1"/>
+
+      <!-- Bureau nord-est -->
+      <rect x="522" y="92" width="116" height="188" fill="#0c1825"/>
+      <rect x="522" y="92" width="116" height="188" fill="url(#hatch-light)" opacity="0.5"/>
+      <rect x="522" y="92" width="116" height="188" fill="none" stroke="rgba(74,138,170,0.35)" stroke-width="1"/>
+      <text x="580" y="188" text-anchor="middle" font-family="'Bebas Neue',sans-serif" font-size="13" fill="rgba(74,138,170,0.6)" letter-spacing="3">BUREAU</text>
+      <text x="580" y="202" text-anchor="middle" font-family="'Share Tech Mono',monospace" font-size="7.5" fill="rgba(74,138,170,0.4)" letter-spacing="1">PANNEAU CONTRÔLE</text>
+
+      <!-- Stockage sud-est -->
+      <rect x="522" y="308" width="116" height="200" fill="#0a1620"/>
+      <rect x="522" y="308" width="116" height="200" fill="url(#hatch-light)" opacity="0.5"/>
+      <rect x="522" y="308" width="116" height="200" fill="none" stroke="rgba(74,138,170,0.35)" stroke-width="1"/>
+      <text x="580" y="408" text-anchor="middle" font-family="'Bebas Neue',sans-serif" font-size="13" fill="rgba(74,138,170,0.5)" letter-spacing="3">STOCKAGE</text>
+
+      <!-- Séparateur bureau/stockage -->
+      <rect x="522" y="278" width="116" height="8" fill="#152535" stroke="rgba(74,138,170,0.4)" stroke-width="1"/>
+      <!-- Cotes -->
+      <text x="580" y="293" text-anchor="middle" font-family="'Share Tech Mono',monospace" font-size="7" fill="rgba(74,138,170,0.5)">[CLOISON]</text>
+
+      <!-- ══════════════════════════════════════════ -->
+      <!-- ──── PASSERELLE EN HAUTEUR ──── -->
+      <!-- ══════════════════════════════════════════ -->
+      <rect x="162" y="92" width="350" height="28" fill="rgba(212,160,32,0.08)" stroke="rgba(212,160,32,0.6)" stroke-width="1.5" stroke-dasharray="10,5"/>
+      <!-- Hachures passerelle -->
+      <rect x="162" y="92" width="350" height="28" fill="url(#hatch-light)" opacity="0.8"/>
+      <!-- Supports -->
+      <line x1="212" y1="92" x2="212" y2="120" stroke="rgba(212,160,32,0.5)" stroke-width="1.5" stroke-dasharray="3,3"/>
+      <line x1="262" y1="92" x2="262" y2="120" stroke="rgba(212,160,32,0.5)" stroke-width="1.5" stroke-dasharray="3,3"/>
+      <line x1="362" y1="92" x2="362" y2="120" stroke="rgba(212,160,32,0.5)" stroke-width="1.5" stroke-dasharray="3,3"/>
+      <line x1="462" y1="92" x2="462" y2="120" stroke="rgba(212,160,32,0.5)" stroke-width="1.5" stroke-dasharray="3,3"/>
+      <text x="337" y="112" text-anchor="middle" font-family="'Share Tech Mono',monospace" font-size="8" fill="rgba(212,160,32,0.85)" letter-spacing="2">▲ PASSERELLE — HAUTEUR +3m — AUCUNE COUVERTURE</text>
+
+      <!-- ══════════════════════════════════════════ -->
+      <!-- ──── PORTES ET ACCÈS ──── -->
+      <!-- ══════════════════════════════════════════ -->
+
+      <!-- ① Grande porte coulissante OUEST -->
+      <!-- Interruption mur -->
+      <rect x="148" y="240" width="14" height="120" fill="#0e1f2e"/>
+      <!-- Représentation porte coulissante (deux volets) -->
+      <rect x="150" y="240" width="10" height="50" fill="rgba(231,76,60,0.2)" stroke="#e74c3c" stroke-width="2"/>
+      <rect x="150" y="310" width="10" height="50" fill="rgba(231,76,60,0.2)" stroke="#e74c3c" stroke-width="2"/>
+      <!-- Arc ouverture -->
+      <path d="M 162 240 Q 182 300 162 360" fill="none" stroke="rgba(231,76,60,0.4)" stroke-width="1" stroke-dasharray="5,3"/>
+      <!-- Flèche d'entrée -->
+      <line x1="110" y1="300" x2="158" y2="300" stroke="#e74c3c" stroke-width="2.5" marker-end="url(#arr-red)" filter="url(#glow-red)"/>
+      <text x="90" y="296" text-anchor="middle" font-family="'Share Tech Mono',monospace" font-size="8" fill="#e74c3c" letter-spacing="1">ENTRÉE</text>
+      <text x="90" y="307" text-anchor="middle" font-family="'Share Tech Mono',monospace" font-size="8" fill="#e74c3c" letter-spacing="1">PRINC.</text>
+      <!-- Annotation dimension -->
+      <line x1="142" y1="242" x2="142" y2="358" stroke="rgba(212,160,32,0.4)" stroke-width="1"/>
+      <line x1="138" y1="242" x2="146" y2="242" stroke="rgba(212,160,32,0.4)" stroke-width="1"/>
+      <line x1="138" y1="358" x2="146" y2="358" stroke="rgba(212,160,32,0.4)" stroke-width="1"/>
+      <text x="130" y="302" text-anchor="middle" font-family="'Share Tech Mono',monospace" font-size="8" fill="rgba(212,160,32,0.7)" transform="rotate(-90,130,302)">6 m</text>
+
+      <!-- ② Brèche dans la tôle EST -->
+      <!-- Interruption mur est -->
+      <rect x="638" y="370" width="14" height="80" fill="#0e1f2e"/>
+      <!-- Représentation brèche (irrégulière) -->
+      <polyline points="638,370 642,376 637,385 641,394 636,405 642,414 638,422 638,450" fill="none" stroke="rgba(231,76,60,0.7)" stroke-width="2" stroke-dasharray="4,3"/>
+      <!-- Flèche accès secondaire -->
+      <line x1="700" y1="410" x2="656" y2="410" stroke="rgba(231,76,60,0.6)" stroke-width="2" stroke-dasharray="6,3"/>
+      <text x="720" y="407" text-anchor="start" font-family="'Share Tech Mono',monospace" font-size="8" fill="rgba(231,76,60,0.8)" letter-spacing="1">BRÈCHE</text>
+      <text x="720" y="418" text-anchor="start" font-family="'Share Tech Mono',monospace" font-size="8" fill="rgba(231,76,60,0.7)" letter-spacing="1">EST ▸</text>
+      <!-- Note angle mort -->
+      <text x="720" y="432" text-anchor="start" font-family="'Share Tech Mono',monospace" font-size="7" fill="rgba(255,153,0,0.7)">[ANGLE MORT]</text>
+
+      <!-- ③ Porte service nord -->
+      <rect x="300" y="78" width="60" height="14" fill="#0e1f2e"/>
+      <rect x="300" y="80" width="28" height="8" fill="rgba(212,160,32,0.15)" stroke="rgba(212,160,32,0.5)" stroke-width="1.5"/>
+      <rect x="332" y="80" width="28" height="8" fill="rgba(212,160,32,0.15)" stroke="rgba(212,160,32,0.5)" stroke-width="1.5"/>
+      <text x="330" y="68" text-anchor="middle" font-family="'Share Tech Mono',monospace" font-size="7.5" fill="rgba(212,160,32,0.6)" letter-spacing="1">SERVICE [VRR.]</text>
+
+      <!-- ④ Porte intérieure bureau -->
+      <rect x="512" y="200" width="10" height="36" fill="#0c1825"/>
+      <rect x="513" y="200" width="8" height="36" fill="rgba(74,138,170,0.15)" stroke="rgba(74,138,170,0.5)" stroke-width="1"/>
+      <path d="M 522 200 Q 540 218 522 236" fill="none" stroke="rgba(74,138,170,0.35)" stroke-width="1" stroke-dasharray="4,3"/>
+
+      <!-- ══════════════════════════════════════════ -->
+      <!-- ──── ÉQUIPEMENTS / COUVERTURES ──── -->
+      <!-- ══════════════════════════════════════════ -->
+
+      <!-- GMC BULLDOG — couverture lourde +4 -->
+      <g id="bulldog">
+        <rect x="210" y="290" width="120" height="70" fill="rgba(180,140,60,0.18)" stroke="rgba(212,160,32,0.7)" stroke-width="2"/>
+        <rect x="210" y="290" width="120" height="70" fill="url(#hatch-heavy)" opacity="0.6"/>
+        <!-- Roues -->
+        <circle cx="225" cy="360" r="8" fill="rgba(30,50,70,0.8)" stroke="rgba(100,140,180,0.4)" stroke-width="1.5"/>
+        <circle cx="315" cy="360" r="8" fill="rgba(30,50,70,0.8)" stroke="rgba(100,140,180,0.4)" stroke-width="1.5"/>
+        <circle cx="225" cy="290" r="8" fill="rgba(30,50,70,0.8)" stroke="rgba(100,140,180,0.4)" stroke-width="1.5"/>
+        <circle cx="315" cy="290" r="8" fill="rgba(30,50,70,0.8)" stroke="rgba(100,140,180,0.4)" stroke-width="1.5"/>
+        <!-- Capot -->
+        <rect x="218" y="298" width="104" height="34" fill="rgba(180,140,60,0.12)" stroke="rgba(212,160,32,0.4)" stroke-width="1" stroke-dasharray="3,2"/>
+        <text x="270" y="318" text-anchor="middle" font-family="'Bebas Neue',sans-serif" font-size="13" fill="rgba(212,160,32,0.9)" letter-spacing="2">GMC BULLDOG</text>
+        <text x="270" y="340" text-anchor="middle" font-family="'Share Tech Mono',monospace" font-size="9" fill="rgba(46,204,113,0.9)" letter-spacing="1">COUV. +4</text>
+        <!-- Badge lourd -->
+        <rect x="232" y="355" width="76" height="12" fill="rgba(212,160,32,0.15)" stroke="rgba(212,160,32,0.3)" stroke-width="0.5"/>
+        <text x="270" y="364" text-anchor="middle" font-family="'Share Tech Mono',monospace" font-size="7" fill="rgba(212,160,32,0.6)" letter-spacing="1">BLINDÉ · EN RÉPARATION</text>
+      </g>
+
+      <!-- HARLEY-DAVIDSON SCORPION — couverture légère +2 -->
+      <g id="harley">
+        <rect x="180" y="190" width="80" height="42" fill="rgba(60,100,140,0.2)" stroke="rgba(74,138,170,0.6)" stroke-width="1.5"/>
+        <rect x="180" y="190" width="80" height="42" fill="url(#hatch-light)" opacity="0.8"/>
+        <!-- Roues moto stylisées -->
+        <ellipse cx="196" cy="232" rx="10" ry="6" fill="rgba(20,40,60,0.8)" stroke="rgba(74,138,170,0.5)" stroke-width="1.5"/>
+        <ellipse cx="244" cy="232" rx="10" ry="6" fill="rgba(20,40,60,0.8)" stroke="rgba(74,138,170,0.5)" stroke-width="1.5"/>
+        <text x="220" y="208" text-anchor="middle" font-family="'Bebas Neue',sans-serif" font-size="10" fill="rgba(74,138,170,0.8)" letter-spacing="1">HARLEY-D.</text>
+        <text x="220" y="222" text-anchor="middle" font-family="'Share Tech Mono',monospace" font-size="7.5" fill="rgba(46,204,113,0.8)">COUV. +2</text>
+        <text x="220" y="233" text-anchor="middle" font-family="'Share Tech Mono',monospace" font-size="6.5" fill="rgba(74,138,170,0.5)">[DÉSOSSÉE]</text>
+      </g>
+
+      <!-- DRONE ARES DUELIST — couverture légère +2 -->
+      <g id="drone">
+        <rect x="330" y="165" width="75" height="55" fill="rgba(60,90,130,0.2)" stroke="rgba(74,100,160,0.6)" stroke-width="1.5"/>
+        <rect x="330" y="165" width="75" height="55" fill="url(#hatch-light)" opacity="0.8"/>
+        <!-- Corps drone -->
+        <ellipse cx="367" cy="185" rx="20" ry="14" fill="rgba(40,70,100,0.5)" stroke="rgba(74,100,160,0.6)" stroke-width="1"/>
+        <!-- Bras drone -->
+        <line x1="347" y1="178" x2="334" y2="170" stroke="rgba(74,100,160,0.5)" stroke-width="1.5"/>
+        <line x1="387" y1="178" x2="400" y2="170" stroke="rgba(74,100,160,0.5)" stroke-width="1.5"/>
+        <circle cx="334" cy="170" r="4" fill="rgba(40,70,100,0.6)" stroke="rgba(74,100,160,0.7)" stroke-width="1"/>
+        <circle cx="400" cy="170" r="4" fill="rgba(40,70,100,0.6)" stroke="rgba(74,100,160,0.7)" stroke-width="1"/>
+        <text x="367" y="208" text-anchor="middle" font-family="'Bebas Neue',sans-serif" font-size="10" fill="rgba(74,100,160,0.8)" letter-spacing="1">ARES DUELIST</text>
+        <text x="367" y="218" text-anchor="middle" font-family="'Share Tech Mono',monospace" font-size="7.5" fill="rgba(46,204,113,0.8)">COUV. +2</text>
+      </g>
+
+      <!-- ÉTABLIS (x2) — couverture légère +2 -->
+      <g id="etablis">
+        <!-- Établi 1 -->
+        <rect x="165" y="395" width="85" height="30" fill="rgba(40,70,100,0.25)" stroke="rgba(74,138,170,0.5)" stroke-width="1.5"/>
+        <text x="207" y="413" text-anchor="middle" font-family="'Share Tech Mono',monospace" font-size="8" fill="rgba(74,138,170,0.75)" letter-spacing="1">ÉTABLI  +2</text>
+        <!-- Établi 2 -->
+        <rect x="165" y="440" width="85" height="30" fill="rgba(40,70,100,0.25)" stroke="rgba(74,138,170,0.5)" stroke-width="1.5"/>
+        <text x="207" y="458" text-anchor="middle" font-family="'Share Tech Mono',monospace" font-size="8" fill="rgba(74,138,170,0.75)" letter-spacing="1">ÉTABLI  +2</text>
+      </g>
+
+      <!-- CAISSES DE STOCKAGE — couverture légère +2 -->
+      <g id="caisses">
+        <rect x="430" y="150" width="65" height="30" fill="rgba(40,70,100,0.2)" stroke="rgba(74,138,170,0.45)" stroke-width="1.5"/>
+        <rect x="430" y="184" width="65" height="30" fill="rgba(40,70,100,0.2)" stroke="rgba(74,138,170,0.45)" stroke-width="1.5"/>
+        <!-- Détails caisses -->
+        <rect x="433" y="153" width="25" height="24" fill="rgba(40,70,100,0.3)" stroke="rgba(74,138,170,0.3)" stroke-width="0.5"/>
+        <rect x="462" y="153" width="25" height="24" fill="rgba(40,70,100,0.3)" stroke="rgba(74,138,170,0.3)" stroke-width="0.5"/>
+        <rect x="433" y="187" width="25" height="24" fill="rgba(40,70,100,0.3)" stroke="rgba(74,138,170,0.3)" stroke-width="0.5"/>
+        <rect x="462" y="187" width="25" height="24" fill="rgba(40,70,100,0.3)" stroke="rgba(74,138,170,0.3)" stroke-width="0.5"/>
+        <text x="462" y="172" text-anchor="middle" font-family="'Share Tech Mono',monospace" font-size="7.5" fill="rgba(74,138,170,0.7)" letter-spacing="0">CAISSES +2</text>
+        <text x="462" y="206" text-anchor="middle" font-family="'Share Tech Mono',monospace" font-size="7.5" fill="rgba(74,138,170,0.7)" letter-spacing="0">CAISSES +2</text>
+      </g>
+
+      <!-- ══════════════════════════════════════════ -->
+      <!-- ──── BARILS D'HUILE ⚠ DANGER ──── -->
+      <!-- ══════════════════════════════════════════ -->
+      <g id="barils" filter="url(#glow-red)">
+        <circle cx="175" cy="270" r="14" fill="rgba(255,140,0,0.12)" stroke="rgba(255,140,0,0.7)" stroke-width="2"/>
+        <circle cx="196" cy="278" r="12" fill="rgba(255,120,0,0.12)" stroke="rgba(255,120,0,0.6)" stroke-width="2"/>
+        <circle cx="180" cy="292" r="13" fill="rgba(255,140,0,0.12)" stroke="rgba(255,140,0,0.65)" stroke-width="2"/>
+        <!-- Croix danger sur chaque baril -->
+        <line x1="168" y1="263" x2="182" y2="277" stroke="rgba(255,180,0,0.5)" stroke-width="1.5"/>
+        <line x1="182" y1="263" x2="168" y2="277" stroke="rgba(255,180,0,0.5)" stroke-width="1.5"/>
+        <text x="190" y="258" text-anchor="middle" font-family="'Share Tech Mono',monospace" font-size="9" fill="rgba(255,165,0,0.95)" letter-spacing="1">⚠ HUILE</text>
+        <text x="190" y="269" text-anchor="middle" font-family="'Share Tech Mono',monospace" font-size="7.5" fill="rgba(255,140,0,0.7)">INFLAMMABLE</text>
+      </g>
+
+      <!-- ══════════════════════════════════════════ -->
+      <!-- ──── PANNEAU DE CONTRÔLE (bureau) ──── -->
+      <!-- ══════════════════════════════════════════ -->
+      <g id="panneau">
+        <rect x="525" y="96" width="50" height="22" fill="rgba(41,128,185,0.2)" stroke="rgba(41,128,185,0.7)" stroke-width="1.5"/>
+        <circle cx="538" cy="107" r="3" fill="rgba(46,204,113,0.6)" stroke="rgba(46,204,113,0.8)" stroke-width="1"/>
+        <circle cx="548" cy="107" r="3" fill="rgba(231,76,60,0.6)" stroke="rgba(231,76,60,0.8)" stroke-width="1"/>
+        <circle cx="558" cy="107" r="3" fill="rgba(255,165,0,0.6)" stroke="rgba(255,165,0,0.8)" stroke-width="1"/>
+        <text x="550" y="128" text-anchor="middle" font-family="'Share Tech Mono',monospace" font-size="6.5" fill="rgba(41,128,185,0.7)" letter-spacing="1">CTRL SÉCURITÉ</text>
+      </g>
+
+      <!-- ══════════════════════════════════════════ -->
+      <!-- ──── ANNOTATIONS DE COTES ──── -->
+      <!-- ══════════════════════════════════════════ -->
+
+      <!-- Largeur hangar principal -->
+      <line x1="162" y1="540" x2="512" y2="540" stroke="rgba(212,160,32,0.35)" stroke-width="1"/>
+      <line x1="162" y1="535" x2="162" y2="545" stroke="rgba(212,160,32,0.35)" stroke-width="1"/>
+      <line x1="512" y1="535" x2="512" y2="545" stroke="rgba(212,160,32,0.35)" stroke-width="1"/>
+      <text x="337" y="553" text-anchor="middle" font-family="'Share Tech Mono',monospace" font-size="8" fill="rgba(212,160,32,0.6)" letter-spacing="1">35 m</text>
+
+      <!-- Hauteur hangar -->
+      <line x1="756" y1="92" x2="756" y2="508" stroke="rgba(212,160,32,0.35)" stroke-width="1"/>
+      <line x1="751" y1="92" x2="761" y2="92" stroke="rgba(212,160,32,0.35)" stroke-width="1"/>
+      <line x1="751" y1="508" x2="761" y2="508" stroke="rgba(212,160,32,0.35)" stroke-width="1"/>
+      <text x="770" y="302" text-anchor="middle" font-family="'Share Tech Mono',monospace" font-size="8" fill="rgba(212,160,32,0.6)" letter-spacing="1" transform="rotate(90,770,302)">28 m</text>
+
+      <!-- Largeur annexe -->
+      <line x1="522" y1="560" x2="652" y2="560" stroke="rgba(74,138,170,0.3)" stroke-width="1"/>
+      <line x1="522" y1="555" x2="522" y2="565" stroke="rgba(74,138,170,0.3)" stroke-width="1"/>
+      <line x1="652" y1="555" x2="652" y2="565" stroke="rgba(74,138,170,0.3)" stroke-width="1"/>
+      <text x="587" y="573" text-anchor="middle" font-family="'Share Tech Mono',monospace" font-size="7.5" fill="rgba(74,138,170,0.5)" letter-spacing="1">8 m</text>
+
+      <!-- ══════════════════════════════════════════ -->
+      <!-- ──── FLÈCHES CARDINAL / ROSE DES VENTS ──── -->
+      <!-- ══════════════════════════════════════════ -->
+
+      <!-- Rose des vents simple (coin bas droit) -->
+      <g transform="translate(810, 490)">
+        <!-- Fond -->
+        <circle cx="0" cy="0" r="38" fill="rgba(11,14,17,0.85)" stroke="rgba(212,160,32,0.3)" stroke-width="1.5"/>
+        <!-- Axes -->
+        <line x1="0" y1="-32" x2="0" y2="32" stroke="rgba(74,138,170,0.3)" stroke-width="1"/>
+        <line x1="-32" y1="0" x2="32" y2="0" stroke="rgba(74,138,170,0.3)" stroke-width="1"/>
+        <!-- Flèche Nord -->
+        <polygon points="0,-30 -5,-14 0,-20 5,-14" fill="rgba(212,160,32,0.9)" stroke="none"/>
+        <!-- Flèche Sud -->
+        <polygon points="0,30 -4,16 0,22 4,16" fill="rgba(74,138,170,0.5)" stroke="none"/>
+        <!-- Flèche Est -->
+        <polygon points="30,0 16,-4 22,0 16,4" fill="rgba(74,138,170,0.4)" stroke="none"/>
+        <!-- Flèche Ouest -->
+        <polygon points="-30,0 -16,-4 -22,0 -16,4" fill="rgba(74,138,170,0.4)" stroke="none"/>
+        <!-- Labels -->
+        <text x="0" y="-34" text-anchor="middle" font-family="'Bebas Neue',sans-serif" font-size="10" fill="rgba(212,160,32,0.9)" letter-spacing="1">N</text>
+        <text x="0" y="44" text-anchor="middle" font-family="'Bebas Neue',sans-serif" font-size="9" fill="rgba(74,138,170,0.5)">S</text>
+        <text x="38" y="4" text-anchor="middle" font-family="'Bebas Neue',sans-serif" font-size="9" fill="rgba(74,138,170,0.5)">E</text>
+        <text x="-38" y="4" text-anchor="middle" font-family="'Bebas Neue',sans-serif" font-size="9" fill="rgba(74,138,170,0.5)">O</text>
+      </g>
+
+      <!-- ══════════════════════════════════════════ -->
+      <!-- ──── NUMÉROS DE ZONES ──── -->
+      <!-- ══════════════════════════════════════════ -->
+      <!-- Cercles numérotés pour référence rapide -->
+      <g font-family="'Bebas Neue',sans-serif" font-size="11" text-anchor="middle" dominant-baseline="central">
+        <!-- A — Zone centrale hangar -->
+        <circle cx="337" cy="370" r="12" fill="rgba(212,160,32,0.12)" stroke="rgba(212,160,32,0.5)" stroke-width="1.5"/>
+        <text x="337" y="370" fill="rgba(212,160,32,0.9)">A</text>
+        <!-- B — Bureau -->
+        <circle cx="580" cy="140" r="12" fill="rgba(41,128,185,0.12)" stroke="rgba(41,128,185,0.5)" stroke-width="1.5"/>
+        <text x="580" y="140" fill="rgba(41,128,185,0.9)">B</text>
+        <!-- C — Stockage -->
+        <circle cx="580" cy="360" r="12" fill="rgba(41,128,185,0.12)" stroke="rgba(41,128,185,0.5)" stroke-width="1.5"/>
+        <text x="580" y="360" fill="rgba(41,128,185,0.9)">C</text>
+        <!-- D — Cour extérieure -->
+        <circle cx="80" cy="400" r="12" fill="rgba(74,138,170,0.1)" stroke="rgba(74,138,170,0.3)" stroke-width="1.5"/>
+        <text x="80" y="400" fill="rgba(74,138,170,0.6)">D</text>
+      </g>
+
+      <!-- ══════════════════════════════════════════ -->
+      <!-- ──── ZONE DANGER BRÈCHE (angle mort) ──── -->
+      <!-- ══════════════════════════════════════════ -->
+      <polygon points="512,370 638,370 638,450 512,450" 
+               fill="rgba(231,76,60,0.05)" stroke="rgba(231,76,60,0.25)" stroke-width="1" stroke-dasharray="6,4"/>
+      <text x="575" y="415" text-anchor="middle" font-family="'Share Tech Mono',monospace" font-size="7.5" fill="rgba(231,76,60,0.5)" letter-spacing="1">ANGLE MORT</text>
+
+      <!-- ══════════════════════════════════════════ -->
+      <!-- ──── TITRE PLAN (intégré SVG) ──── -->
+      <!-- ══════════════════════════════════════════ -->
+      <g transform="translate(30, 540)">
+        <text x="0" y="0" font-family="'Share Tech Mono',monospace" font-size="7.5" fill="rgba(74,138,170,0.4)" letter-spacing="2">SRA-PE-001 · PLAN ARCHITECTURAL · ÉCHELLE 1:200 · RELEVÉ TERRAIN 2079</text>
+      </g>
+
+      <!-- Marqueur flèche rouge -->
+      <defs>
+        <marker id="arr-red" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+          <path d="M0,0 L0,6 L8,3 z" fill="#e74c3c"/>
+        </marker>
+      </defs>
+
+    </svg>
+
+    <!-- Légende en bas à gauche -->
+    <div id="leg">
+      <h4>Légende</h4>
+      <div class="li"><div class="ld" style="background:rgba(212,160,32,0.4);border:1px solid rgba(212,160,32,0.8)"></div> Couverture lourde (+4)</div>
+      <div class="li"><div class="ld" style="background:rgba(74,138,170,0.3);border:1px solid rgba(74,138,170,0.7)"></div> Couverture légère (+2)</div>
+      <div class="li"><div class="ld" style="background:rgba(255,140,0,0.3);border:1px solid rgba(255,140,0,0.8)"></div> Danger inflammable ⚠</div>
+      <div class="li"><div class="lw"></div> Mur porteur</div>
+      <div class="li"><div class="ld" style="background:rgba(231,76,60,0.3);border:1.5px solid #e74c3c"></div> Accès ennemi</div>
+      <div class="li"><div class="ld" style="background:rgba(212,160,32,0.15);border:1px dashed rgba(212,160,32,0.6)"></div> Passerelle (hauteur)</div>
+    </div>
+
+  </div><!-- /map-zone -->
+
+  <!-- ──── PANNEAU DROIT ──── -->
+  <div id="right">
+    <div id="tabs">
+      <button class="tab on" onclick="openTab('t-zones',this)">Zones</button>
+      <button class="tab"    onclick="openTab('t-acces',this)">Accès</button>
+      <button class="tab"    onclick="openTab('t-notes',this)">Notes MJ</button>
+    </div>
+
+    <div id="scroll">
+
+      <!-- ZONES -->
+      <div id="t-zones" class="tc on">
+
+        <div class="section-title">Zones identifiées</div>
+
+        <div class="room-card">
+          <div class="room-name">A — Zone Hangar Principal <span class="dim-badge">35 × 28 m</span></div>
+          <div class="room-body">Espace de travail central. Sol béton graisseux. Hauteur sous plafond 8m. Accueille simultanément plusieurs véhicules lourds. Lumière industrielle, quelques zones d'ombre aux angles.</div>
+        </div>
+
+        <div class="room-card info">
+          <div class="room-name">B — Bureau Nord-Est <span class="dim-badge">8 × 12 m</span></div>
+          <div class="room-body">Panneau de contrôle de sécurité. Moniteurs de surveillance (tourelles hors-ligne). Crank y accède rarement — c'est ROB qui gère les systèmes. Porte intérieure depuis le hangar.</div>
+        </div>
+
+        <div class="room-card info">
+          <div class="room-name">C — Stockage Sud-Est <span class="dim-badge">8 × 13 m</span></div>
+          <div class="room-body">Pièces détachées, outils lourds. Quelques drones démontés. Difficile de s'y battre — encombré. Potentiellement utile pour se cacher ou trouver du matériel de fortune.</div>
+        </div>
+
+        <div class="room-card" style="border-left-color:rgba(74,138,170,0.5)">
+          <div class="room-name">D — Cour Extérieure Ouest <span class="dim-badge">~8 × 26 m</span></div>
+          <div class="room-body">Zone non couverte. Conteneurs rouillés. Ancienne zone de déchargement. Les gangers s'en servent comme point de rassemblement avant l'assaut.</div>
+        </div>
+
+        <div class="section-title" style="margin-top:4px">Passerelle</div>
+        <div class="note">
+          Court sur toute la longueur nord du hangar, à +3m. Accès par échelle fixe (mur nord-est). Aucune couverture mais vue totale. Un tireur embusqué là-haut contrôle l'espace — jusqu'à ce qu'il soit repéré.
+        </div>
+
+        <div class="section-title" style="margin-top:4px">Statistiques surface</div>
+        <div class="stat-row"><span class="stat-key">Surface totale</span><span class="stat-val">~540 m²</span></div>
+        <div class="stat-row"><span class="stat-key">Hangar principal</span><span class="stat-val">~460 m²</span></div>
+        <div class="stat-row"><span class="stat-key">Annexes</span><span class="stat-val">~80 m²</span></div>
+        <div class="stat-row"><span class="stat-key">Hauteur hangar</span><span class="stat-val ok">8 m</span></div>
+        <div class="stat-row"><span class="stat-key">Tourelles MCT</span><span class="stat-val danger">HORS-LIGNE</span></div>
+        <div class="stat-row"><span class="stat-key">Éclairage</span><span class="stat-val warn">PARTIEL</span></div>
+      </div>
+
+      <!-- ACCÈS -->
+      <div id="t-acces" class="tc">
+
+        <div class="section-title">Points d'entrée</div>
+
+        <div class="room-card danger">
+          <div class="room-name">① Grande Porte Ouest</div>
+          <div class="room-body">Porte coulissante industrielle, 6m de large. Normalement verrouillée électroniquement — les gangers ont contourné le système. Entrée principale. Permet le passage de plusieurs combattants simultanément.</div>
+          <div style="margin-top:6px">
+            <div class="stat-row"><span class="stat-key">Largeur</span><span class="stat-val">6 m</span></div>
+            <div class="stat-row"><span class="stat-key">Passage simultané</span><span class="stat-val warn">3–4 pers.</span></div>
+            <div class="stat-row"><span class="stat-key">Couverture côté est</span><span class="stat-val ok">GMC Bulldog</span></div>
+          </div>
+        </div>
+
+        <div class="room-card danger">
+          <div class="room-name">② Brèche Tôle Est</div>
+          <div class="room-body">Ouverture forcée dans la paroi est. Tôle découpée et recourbée. Passage d'une personne à la fois. Angle mort depuis le centre du hangar — difficile à surveiller. Les gangers l'utilisent pour le flanquement.</div>
+          <div style="margin-top:6px">
+            <div class="stat-row"><span class="stat-key">Largeur</span><span class="stat-val warn">~1 m</span></div>
+            <div class="stat-row"><span class="stat-key">Passage simultané</span><span class="stat-val ok">1 pers.</span></div>
+            <div class="stat-row"><span class="stat-key">Visibilité depuis centre</span><span class="stat-val danger">NULLE</span></div>
+          </div>
+        </div>
+
+        <div class="room-card">
+          <div class="room-name">③ Porte Service Nord</div>
+          <div class="room-body">Accès de service, verrouillée de l'intérieur. Les gangers ne semblent pas en connaître l'existence. Peut servir d'échappatoire si la situation tourne mal.</div>
+          <div style="margin-top:6px">
+            <div class="stat-row"><span class="stat-key">Statut</span><span class="stat-val ok">VERROUILLÉE</span></div>
+            <div class="stat-row"><span class="stat-key">Connue des ennemis</span><span class="stat-val ok">NON</span></div>
+          </div>
+        </div>
+
+        <div class="warn-note" style="margin-top:10px">
+          ⚠ Les tourelles MCT Rotodrone (angles nord-ouest et sud-est) sont hors-ligne. En fonctionnement normal, elles couvriraient les deux entrées. Le brouilleur matriciel ennemi doit rester actif pour les maintenir neutralisées.
+        </div>
+
+      </div>
+
+      <!-- NOTES MJ -->
+      <div id="t-notes" class="tc">
+
+        <div class="section-title">Utilisation tactique du plan</div>
+
+        <div class="note">
+          Ce plan architectural complète la carte tactique de combat (fichier séparé). Utilisez ce plan pour la phase de préparation — quand les PJ arrivent chez Crank et peuvent observer les lieux avant l'assaut.
+        </div>
+
+        <div class="section-title">Opportunités narratives</div>
+
+        <div class="room-card info">
+          <div class="room-name">Les barils d'huile</div>
+          <div class="room-body">Un PJ avec Perception (ou Ingénierie) peut les repérer avant le combat. Tir précis sur les barils = explosion de zone. Dommages +3 à tous dans un rayon de 3m. Risque d'incendie.</div>
+        </div>
+
+        <div class="room-card info">
+          <div class="room-name">La passerelle</div>
+          <div class="room-body">Accessible en une action (grimper). Position idéale pour un tireur d'élite ou un magicien. Si un ganger la repère, il devient la cible principale de tous les ennemis ce round.</div>
+        </div>
+
+        <div class="room-card info">
+          <div class="room-name">Stockage (zone C)</div>
+          <div class="room-body">Les PJ peuvent fouiller le stockage avant ou après le combat. Pièces détachées valorisées (500–2 000 ¥), outils de rigger, et un drone Shiawase Kanmushi incomplet — peut être réparé.</div>
+        </div>
+
+        <div class="room-card warn">
+          <div class="room-name">Panneau de contrôle (zone B)</div>
+          <div class="room-body">Un decker peut tenter de remettre les tourelles en ligne (Matrice, Défense 4, 2 actions complexes). Si réussi : les tourelles attaquent les gangers dès le round suivant.</div>
+        </div>
+
+        <div class="section-title" style="margin-top:4px">Séquence recommandée</div>
+        <div class="body-text">
+          <ul>
+            <li>Montrez ce plan aux PJ à leur arrivée</li>
+            <li>Laissez un round de préparation libre</li>
+            <li>Basculez sur la carte tactique au premier tir</li>
+          </ul>
+        </div>
+
+      </div>
+
+    </div><!-- /scroll -->
+
+    <div id="footer">
+      <div class="footer-txt">Parasite EVE · SRA-PE-001 · Plan 7-Gamma</div>
+      <div class="footer-txt">Relevé 2079 · Confidentiel</div>
+    </div>
+  </div>
+</div>
+
+<script>
+function openTab(id,btn) {
+  document.querySelectorAll('.tc').forEach(t=>t.classList.remove('on'));
+  document.querySelectorAll('.tab').forEach(b=>b.classList.remove('on'));
+  document.getElementById(id).classList.add('on');
+  btn.classList.add('on');
+}
+</script>
+</body>
+</html>
