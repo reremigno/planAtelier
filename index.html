@@ -34,13 +34,15 @@ function walk(n){if(n.nodeType===3){if(n.nodeValue.indexOf('⟦')>-1)n.nodeValue
  ['title','aria-label','placeholder'].forEach(function(a){var v=n.getAttribute&&n.getAttribute(a);if(v&&v.indexOf('⟦')>-1)n.setAttribute(a,tok(v));});}
 function badge(){if(document.getElementById('pe-regles-badge'))return;var b=document.createElement('div');b.id='pe-regles-badge';
  b.textContent='Règles'+N+': '+NOM[r];
- b.setAttribute('style','position:fixed;left:8px;bottom:8px;z-index:99999;font:600 11px/1.2 system-ui,sans-serif;letter-spacing:.04em;color:#cfe8ff;background:rgba(6,12,20,.78);border:1px solid rgba(120,180,255,.35);border-radius:4px;padding:4px 7px;pointer-events:none;text-transform:uppercase');
- document.body.appendChild(b);}
+ b.setAttribute('style','position:fixed;left:50%;transform:translateX(-50%);bottom:6px;z-index:99999;font:600 11px/1.2 system-ui,sans-serif;letter-spacing:.04em;color:#cfe8ff;background:rgba(6,12,20,.78);border:1px solid rgba(120,180,255,.35);border-radius:4px;padding:4px 7px;pointer-events:none;text-transform:uppercase');
+ b.style.transition='opacity .8s';document.body.appendChild(b);setTimeout(function(){b.style.opacity='0';},4000);setTimeout(function(){b.remove();},5000);}
 function go(){var st=document.createElement('style');st.textContent='.pe-conv:empty{display:none}';document.head.appendChild(st);walk(document.body);badge();
  new MutationObserver(function(ms){ms.forEach(function(m){if(m.type==='characterData'){if(m.target.nodeValue.indexOf('⟦')>-1)m.target.nodeValue=tok(m.target.nodeValue);}else m.addedNodes.forEach(walk);});}).observe(document.body,{childList:true,subtree:true,characterData:true});}
 if(document.body)go();else document.addEventListener('DOMContentLoaded',go);
 })();
 </script>
+
+
 
 
 
