@@ -1,6 +1,49 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
+<script id="pe-regles">/* Parasite EVE · système de règles choisi par le MJ dans la console (?regles=eve|anarchy|sr5|sr6), retenu pour toutes les pages */
+(function(){
+var K='pe-regles',OK={eve:1,anarchy:1,sr5:1,sr6:1},p=null,r='eve';
+try{p=new URLSearchParams(location.search).get('regles');}catch(e){}
+try{if(OK[p]){localStorage.setItem(K,p);r=p;}else{var s=localStorage.getItem(K);if(OK[s])r=s;}}catch(e){if(OK[p])r=p;}
+var NOM={eve:'Protocole EVE',anarchy:'Anarchy 2.0',sr5:'Shadowrun 5',sr6:'Shadowrun 6'};
+var CMAP={'Tir':'Armes à distance','Athlétisme':'Athlétisme','Initiative':'Perception','Pilotage':'Pilotage','Social':'Influence','Matrice':'Piratage','Sorcellerie':'Sorcellerie','Vigilance':'Perception','Ingénierie':'Ingénierie','Investigation':'Perception','Conjuration':'Conjuration','Infiltration':'Furtivité','Corps à corps':'Combat rapproché','Contresort':'Sorcellerie (contresort)'};
+var C5={'Tir':'Pistolets','Athlétisme':'Gymnastique','Initiative':'Perception','Pilotage':'Pilotage de véhicules terrestres','Social':'Négociation','Matrice':'Hacking','Sorcellerie':'Lancement de sorts','Vigilance':'Perception','Ingénierie':'Informatique','Investigation':'Perception','Conjuration':'Invocation','Infiltration':'Infiltration','Corps à corps':'Combat à mains nues','Contresort':'Contresort'};
+var C6={'Tir':'Armes à feu','Athlétisme':'Athlétisme','Initiative':'Perception','Pilotage':'Pilotage','Social':'Influence','Matrice':'Piratage','Sorcellerie':'Sorcellerie','Vigilance':'Perception','Ingénierie':'Ingénierie','Investigation':'Perception','Conjuration':'Conjuration','Infiltration':'Furtivité','Corps à corps':'Combat rapproché','Contresort':'Sorcellerie (contresort)'};
+var A5={'Matrice':'Logique','Ingénierie':'Logique','Social':'Charisme','Sorcellerie':'Magie','Conjuration':'Magie','Tir':'Agilité','Pilotage':'Réaction','Vigilance':'Intuition','Investigation':'Intuition','Infiltration':'Agilité','Athlétisme':'Agilité','Corps à corps':'Agilité','Initiative':'Intuition','Contresort':'Magie'};
+var SUC={1:1,2:1,3:1,4:2,5:2,6:3,7:3,8:4,9:5,10:6,11:6,12:7},S5={1:1,2:1,3:1,4:1,5:1,6:2,7:2,8:3,9:4,10:4,11:5,12:6};
+var N=' ';
+function jet(c,n){n=+n;
+ if(r==='anarchy')return (CMAP[c]||c)+', '+(SUC[n]||Math.max(1,n-4))+' succès';
+ if(r==='sr5')return (C5[c]||c)+' + '+(A5[c]||'attribut')+', seuil'+N+(S5[n]||Math.max(1,n-5));
+ if(r==='sr6')return (C6[c]||c)+' + '+(A5[c]||'attribut')+', seuil'+N+(S5[n]||Math.max(1,n-5));
+ return (c==='Contresort'?'Sorcellerie':c)+', seuil'+N+n;}
+var I={eve:0,anarchy:1,sr5:2,sr6:3};
+function t(v){var a=v.split('|'),x=a[I[r]];if((x===undefined||x==='')&&r==='sr6')x=a[2];if(x===undefined||x==='')x=a[0];return x;}
+function tok(s){return s.replace(/⟦(\w+):([^⟧]*)⟧/g,function(m,k,v){
+ if(k==='jet'){var q=v.split(':');return jet(q[0],q[1]);}
+ if(k==='t')return t(v);
+ if(k==='glace')return (r==='eve'?'GLACE':'CI');
+ return m;});}
+window.PE={r:r,nom:NOM[r],jet:jet,t:t,tx:tok};
+document.documentElement.setAttribute('data-regles',r);
+function walk(n){if(n.nodeType===3){if(n.nodeValue.indexOf('⟦')>-1)n.nodeValue=tok(n.nodeValue);return;}
+ if(n.nodeType!==1)return;
+ if(n.tagName==='SCRIPT'||n.tagName==='STYLE')return;
+ for(var c=n.firstChild;c;c=c.nextSibling)walk(c);
+ ['title','aria-label','placeholder'].forEach(function(a){var v=n.getAttribute&&n.getAttribute(a);if(v&&v.indexOf('⟦')>-1)n.setAttribute(a,tok(v));});}
+function badge(){if(document.getElementById('pe-regles-badge'))return;var b=document.createElement('div');b.id='pe-regles-badge';
+ b.textContent='Règles'+N+': '+NOM[r];
+ b.setAttribute('style','position:fixed;left:8px;bottom:8px;z-index:99999;font:600 11px/1.2 system-ui,sans-serif;letter-spacing:.04em;color:#cfe8ff;background:rgba(6,12,20,.78);border:1px solid rgba(120,180,255,.35);border-radius:4px;padding:4px 7px;pointer-events:none;text-transform:uppercase');
+ document.body.appendChild(b);}
+function go(){var st=document.createElement('style');st.textContent='.pe-conv:empty{display:none}';document.head.appendChild(st);walk(document.body);badge();
+ new MutationObserver(function(ms){ms.forEach(function(m){if(m.type==='characterData'){if(m.target.nodeValue.indexOf('⟦')>-1)m.target.nodeValue=tok(m.target.nodeValue);}else m.addedNodes.forEach(walk);});}).observe(document.body,{childList:true,subtree:true,characterData:true});}
+if(document.body)go();else document.addEventListener('DOMContentLoaded',go);
+})();
+</script>
+
+
+
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>PLAN — L'ATELIER DE CRANK · 7-Gamma</title>
@@ -640,8 +683,8 @@ body::after {
     <!-- Légende en bas à gauche -->
     <div id="leg">
       <h4>Légende</h4>
-      <div class="li"><div class="ld" style="background:rgba(212,160,32,0.4);border:1px solid rgba(212,160,32,0.8)"></div> Couverture lourde (+4)</div>
-      <div class="li"><div class="ld" style="background:rgba(74,138,170,0.3);border:1px solid rgba(74,138,170,0.7)"></div> Couverture légère (+2)</div>
+      <div class="li"><div class="ld" style="background:rgba(212,160,32,0.4);border:1px solid rgba(212,160,32,0.8)"></div> ⟦t:Couverture totale (seuil +4, dégâts −4)|Couverture lourde (+4)|Bonne couverture (+4 dés en défense)|Bonne couverture (+4 dés en défense)⟧</div>
+      <div class="li"><div class="ld" style="background:rgba(74,138,170,0.3);border:1px solid rgba(74,138,170,0.7)"></div> ⟦t:Couverture partielle (seuil +2, dégâts −2)|Couverture légère (+2)|Couverture partielle (+2 dés en défense)|Couverture partielle (+2 dés en défense)⟧</div>
       <div class="li"><div class="ld" style="background:rgba(255,140,0,0.3);border:1px solid rgba(255,140,0,0.8)"></div> Danger inflammable ⚠</div>
       <div class="li"><div class="lw"></div> Mur porteur</div>
       <div class="li"><div class="ld" style="background:rgba(231,76,60,0.3);border:1.5px solid #e74c3c"></div> Accès ennemi</div>
@@ -752,12 +795,12 @@ body::after {
 
         <div class="room-card info">
           <div class="room-name">Les barils d'huile</div>
-          <div class="room-body">Un Agent avec Perception (ou Ingénierie) peut les repérer avant le combat. Tir précis sur les barils = explosion de zone. Dommages +3 à tous dans un rayon de 3m. Risque d'incendie.</div>
+          <div class="room-body">Un Agent avec ⟦jet:Vigilance:6⟧ (ou Ingénierie) peut les repérer avant le combat. Tir précis sur les barils = explosion de zone. ⟦t:Explosion de Puissance 6 sur tous dans un rayon de 3 m, moins l’armure|Dommages +3 à tous dans un rayon de 3 m|VD +3 à tous dans un rayon de 3 m|VD +3 à tous dans un rayon de 3 m⟧. Risque d'incendie.</div>
         </div>
 
         <div class="room-card info">
           <div class="room-name">La passerelle</div>
-          <div class="room-body">Accessible en une action (grimper). Position idéale pour un tireur d'élite ou un magicien. Si un ganger la repère, il devient la cible principale de tous les ennemis ce round.</div>
+          <div class="room-body">Accessible en une action (grimper). Position idéale pour un tireur d'élite ou un magicien. Si un ganger la repère, il devient la cible principale de tous les ennemis ⟦t:ce tour|ce round|ce tour de combat|ce tour de combat⟧.</div>
         </div>
 
         <div class="room-card info">
@@ -767,14 +810,14 @@ body::after {
 
         <div class="room-card warn">
           <div class="room-name">Panneau de contrôle (zone B)</div>
-          <div class="room-body">Un decker peut tenter de remettre les tourelles en ligne (Matrice, Défense 4, 2 actions complexes). Si réussi : les tourelles attaquent les gangers dès le round suivant.</div>
+          <div class="room-body">Un decker peut tenter de remettre les tourelles en ligne (⟦jet:Matrice:6⟧, ⟦t:deux tours|2 actions|2 actions complexes|2 actions majeures⟧). Si réussi : les tourelles attaquent les gangers dès ⟦t:le tour suivant|le round suivant|le tour de combat suivant|le tour de combat suivant⟧.</div>
         </div>
 
         <div class="section-title" style="margin-top:4px">Séquence recommandée</div>
         <div class="body-text">
           <ul>
             <li>Montrez ce plan aux joueurs à leur arrivée</li>
-            <li>Laissez un round de préparation libre</li>
+            <li>Laissez un ⟦t:tour|round|tour de combat|tour de combat⟧ de préparation libre</li>
             <li>Basculez sur la carte tactique au premier tir</li>
           </ul>
         </div>
